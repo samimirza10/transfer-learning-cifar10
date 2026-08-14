@@ -9,10 +9,6 @@
 
 A modular deep learning project that applies transfer learning and selective fine-tuning using a pretrained ResNet18 model to classify images from the CIFAR-10 dataset.
 
-<p align="center">
-  <img src="images/confusion_matrix.png" alt="CIFAR-10 Confusion Matrix" width="600">
-</p>
-
 ---
 
 ## Overview
