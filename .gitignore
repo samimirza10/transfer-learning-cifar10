@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dataset
+data/
+
+# Model checkpoints
+checkpoints/
+*.pth
+*.pt
+
+# Python cache
+.pytest_cache/
+.mypy_cache/
+
+# Environment files
+.env
+
+# System files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
