@@ -1,11 +1,16 @@
 # CIFAR-10 Image Classification with Transfer Learning and Fine-Tuning
 
-<p align="center">
-  <b>PyTorch • Transfer Learning • Fine-Tuning • ResNet18</b>
-</p>
+![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
+![PyTorch](https://img.shields.io/badge/PyTorch-Transfer%20Learning-red)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Status](https://img.shields.io/badge/Status-Complete-brightgreen)
+
+**PyTorch • Transfer Learning • Fine-Tuning • ResNet18**
+
+A modular deep learning project that applies transfer learning and selective fine-tuning using a pretrained ResNet18 model to classify images from the CIFAR-10 dataset.
 
 <p align="center">
-  A modular deep learning project that applies transfer learning and selective fine-tuning using a pretrained ResNet18 model to classify images from the CIFAR-10 dataset.
+  <img src="images/confusion_matrix.png" alt="CIFAR-10 Confusion Matrix" width="600">
 </p>
 
 ---
@@ -20,6 +25,21 @@ Instead of training a convolutional neural network from scratch, the model lever
 2. **Selective Fine-Tuning** — The final ResNet block (`layer4`) is unfrozen and trained alongside the classifier using differential learning rates.
 
 The project follows a modular architecture and includes training, validation, checkpointing, evaluation, classification metrics, prediction visualizations, and an evaluation-only mode.
+
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/samimirza10/transfer-learning-cifar10.git
+cd transfer-learning-cifar10
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+```
+
+By default this runs the full training pipeline (Stage 1 → Stage 2 → evaluation). See [Evaluation-Only Mode](#evaluation-only-mode) to skip training and evaluate a saved checkpoint instead.
 
 ---
 
@@ -51,12 +71,12 @@ The project follows a modular architecture and includes training, validation, ch
 
 The final fine-tuned ResNet18 model achieved the following results on the CIFAR-10 test set:
 
-| Metric | Result |
-|---|---:|
-| **Test Accuracy** | **90.95%** |
-| **Test Loss** | **0.2739** |
-| **Macro F1-Score** | **90.92%** |
-| **Weighted F1-Score** | **90.92%** |
+| Metric                | Result     |
+| ---------------------- | ---------- |
+| **Test Accuracy**      | **90.95%** |
+| **Test Loss**          | **0.2739** |
+| **Macro F1-Score**     | **90.92%** |
+| **Weighted F1-Score**  | **90.92%** |
 
 The final model achieved strong and balanced performance across the CIFAR-10 classes, demonstrating the effectiveness of combining pretrained representations with selective fine-tuning.
 
@@ -68,133 +88,83 @@ The final model achieved strong and balanced performance across the CIFAR-10 cla
 
 Examples of correctly classified images from the CIFAR-10 test set:
 
-<img src="./images/correct_predictions.png" alt="Correct Predictions" width="900">
+![Correct Predictions](images/correct_predictions.png)
 
 ### Misclassified Predictions
 
 Examples of incorrect predictions provide insight into visually challenging or ambiguous classes:
 
-<img src="./images/misclassified_predictions.png" alt="Misclassified Predictions" width="900">
+![Misclassified Predictions](images/misclassified_predictions.png)
 
 ---
 
-# Training Strategy
+## Training Strategy
 
 The project uses a two-stage transfer learning pipeline.
 
-## Stage 1 — Feature Extraction
+### Stage 1 — Feature Extraction
 
-During the first stage, the pretrained ResNet18 backbone remains frozen.
+During the first stage, the pretrained ResNet18 backbone remains frozen. Only the final classification layer is trained, allowing the model to adapt its pretrained visual representations to the CIFAR-10 classes while preserving the knowledge learned from ImageNet.
 
-Only the final classification layer is trained, allowing the model to adapt its pretrained visual representations to the CIFAR-10 classes while preserving the knowledge learned from ImageNet.
+| Configuration         | Value                       |
+| ----------------------- | ---------------------------- |
+| Backbone                | Frozen                       |
+| Trainable Component     | Final classification layer   |
+| Trainable Parameters    | 5,130                        |
+| Frozen Parameters       | 11,176,512                   |
+| Epochs                  | 5                             |
+| Learning Rate           | 1e-3                         |
 
-| Configuration | Value |
-|---|---:|
-| Backbone | Frozen |
-| Trainable Component | Final classification layer |
-| Trainable Parameters | 5,130 |
-| Frozen Parameters | 11,176,512 |
-| Epochs | 5 |
-| Learning Rate | 1e-3 |
+### Stage 2 — Selective Fine-Tuning
 
----
+After feature extraction, the final ResNet block (`layer4`) is unfrozen. Earlier layers remain frozen while `layer4` and the classifier are trained together. Differential learning rates are used so that the pretrained backbone receives smaller updates than the classification layer.
 
-## Stage 2 — Selective Fine-Tuning
-
-After feature extraction, the final ResNet block (`layer4`) is unfrozen.
-
-Earlier layers remain frozen while `layer4` and the classifier are trained together.
-
-Differential learning rates are used so that the pretrained backbone receives smaller updates than the classification layer.
-
-| Configuration | Value |
-|---|---:|
-| Unfrozen Backbone Layer | `layer4` |
-| Earlier Layers | Frozen |
-| Classifier | Trainable |
-| Backbone Learning Rate | 1e-5 |
-| Classifier Learning Rate | 1e-4 |
-| Epochs | 10 |
+| Configuration              | Value      |
+| ---------------------------- | ---------- |
+| Unfrozen Backbone Layer      | `layer4`   |
+| Earlier Layers               | Frozen     |
+| Classifier                   | Trainable  |
+| Backbone Learning Rate       | 1e-5       |
+| Classifier Learning Rate     | 1e-4       |
+| Epochs                       | 10         |
 
 This strategy allows higher-level visual features to adapt to the CIFAR-10 dataset while preserving useful lower-level features learned during ImageNet pretraining.
 
 ---
 
-# Stage 1 Training Results
+## Training Results
 
-During Stage 1, only the final classification layer was trained while the pretrained ResNet18 backbone remained frozen.
+### Stage 1
 
-The following curves show the training and validation behavior during the feature extraction phase.
+During Stage 1, only the final classification layer was trained while the pretrained ResNet18 backbone remained frozen. The curves below show the training and validation behavior during the feature extraction phase.
 
-<table>
-<tr>
-<td width="50%" align="center">
+| Loss Curve | Accuracy Curve |
+| :---: | :---: |
+| ![Stage 1 Loss](images/stage_1_loss_curve.png) | ![Stage 1 Accuracy](images/stage_1_accuracy_curve.png) |
 
-<b>Loss Curve</b>
+A separate Stage 1 learning-rate curve is not included since Stage 1 uses a single fixed learning rate throughout — the loss and accuracy curves are more informative for this stage.
 
-<img src="./images/stage_1_loss_curve.png" alt="Stage 1 Training and Validation Loss" width="100%">
+### Stage 2
 
-</td>
-<td width="50%" align="center">
+During Stage 2, the final ResNet block (`layer4`) was unfrozen and fine-tuned together with the classification layer. The curves below show how the model continued to improve during selective fine-tuning.
 
-<b>Accuracy Curve</b>
+| Loss Curve | Accuracy Curve |
+| :---: | :---: |
+| ![Stage 2 Loss](images/stage_2_loss_curve.png) | ![Stage 2 Accuracy](images/stage_2_accuracy_curve.png) |
 
-<img src="./images/stage_1_accuracy_curve.png" alt="Stage 1 Training and Validation Accuracy" width="100%">
+**Learning-Rate Schedule** — visualizes the adjustments applied by the `ReduceLROnPlateau` scheduler during fine-tuning:
 
-</td>
-</tr>
-</table>
-
-The feature extraction stage allows the new classification head to adapt to the CIFAR-10 label space before selectively fine-tuning higher-level convolutional features.
+![Stage 2 Learning Rate Curve](images/stage2_learning_rate_curve.png)
 
 ---
 
-# Stage 2 Training Results
-
-During Stage 2, the final ResNet block (`layer4`) was unfrozen and fine-tuned together with the classification layer.
-
-The following curves show how the model continued to improve during selective fine-tuning.
-
-<table>
-<tr>
-<td width="50%" align="center">
-
-<b>Loss Curve</b>
-
-<img src="./images/stage_2_loss_curve.png" alt="Stage 2 Training and Validation Loss" width="100%">
-
-</td>
-<td width="50%" align="center">
-
-<b>Accuracy Curve</b>
-
-<img src="./images/stage_2_accuracy_curve.png" alt="Stage 2 Training and Validation Accuracy" width="100%">
-
-</td>
-</tr>
-</table>
-
-Selective fine-tuning enables the model's higher-level representations to adapt more specifically to CIFAR-10 while keeping earlier learned features frozen.
-
-### Learning-Rate Schedule
-
-The Stage 2 learning-rate curve is included to visualize the learning-rate adjustments applied during fine-tuning through the `ReduceLROnPlateau` scheduler.
-
-<img src="./images/stage2_learning_rate_curve.png" alt="Stage 2 Learning Rate Curve" width="700">
-
-The Stage 1 learning-rate curve is not shown separately because Stage 1 uses a single fixed learning rate, while the loss and accuracy curves provide more useful information about training behavior.
-
----
-
-# Confusion Matrix and Evaluation Analysis
+## Confusion Matrix and Evaluation Analysis
 
 The confusion matrix provides a detailed view of the model's predictions across all CIFAR-10 classes.
 
-<img src="./images/confusion_matrix.png" alt="CIFAR-10 Confusion Matrix" width="850">
+![CIFAR-10 Confusion Matrix](images/confusion_matrix.png)
 
-The model performs strongly across most categories, with particularly high accuracy for **automobile, ship, airplane, truck, horse, and frog**.
-
-More challenging classes include **cat**, **bird**, **dog**, and **deer**, where visual similarity and variation can make classification more difficult.
+The model performs strongly across most categories, with particularly high accuracy for **automobile, ship, airplane, truck, horse, and frog**. More challenging classes include **cat**, **bird**, **dog**, and **deer**, where visual similarity and variation can make classification more difficult.
 
 The evaluation pipeline also generates:
 
@@ -206,9 +176,7 @@ The evaluation pipeline also generates:
 - Correct prediction visualizations
 - Misclassified prediction visualizations
 
-The classification report is saved in:
-
-`reports/classification_report.txt`
+The classification report is saved to `reports/classification_report.txt`.
 
 ---
 
@@ -216,29 +184,16 @@ The classification report is saved in:
 
 The project uses the **CIFAR-10** dataset, which contains **60,000 RGB images** across 10 object classes.
 
-### Classes
+**Classes:** Airplane · Automobile · Bird · Cat · Deer · Dog · Frog · Horse · Ship · Truck
 
-- Airplane
-- Automobile
-- Bird
-- Cat
-- Deer
-- Dog
-- Frog
-- Horse
-- Ship
-- Truck
+| Split       | Number of Images |
+| ------------ | ----------------- |
+| Training     | 40,000             |
+| Validation   | 10,000             |
+| Test         | 10,000             |
+| **Total**    | **60,000**         |
 
-### Dataset Split
-
-| Split | Number of Images |
-|---|---:|
-| Training | 40,000 |
-| Validation | 10,000 |
-| Test | 10,000 |
-| **Total** | **60,000** |
-
-The CIFAR-10 images are resized to **224 × 224** to match the input size expected by the pretrained ResNet18 model.
+CIFAR-10 images are resized to **224 × 224** to match the input size expected by the pretrained ResNet18 model.
 
 ---
 
@@ -246,35 +201,33 @@ The CIFAR-10 images are resized to **224 × 224** to match the input size expect
 
 The model is based on **ResNet18** from TorchVision.
 
-| Property | Value |
-|---|---|
-| Architecture | ResNet18 |
-| Pretraining | ImageNet |
-| Input Image Size | 224 × 224 |
-| Number of Classes | 10 |
-| Total Parameters | 11,181,642 |
-| Classification Layer | Replaced for CIFAR-10 |
+| Property               | Value                    |
+| ------------------------ | -------------------------- |
+| Architecture             | ResNet18                    |
+| Pretraining              | ImageNet                    |
+| Input Image Size         | 224 × 224                   |
+| Number of Classes        | 10                           |
+| Total Parameters         | 11,181,642                  |
+| Classification Layer     | Replaced for CIFAR-10       |
 
-The original ResNet18 classification layer is replaced with a new layer configured for the 10 CIFAR-10 classes.
-
-The model is then trained using the two-stage transfer learning strategy described above.
+The original ResNet18 classification layer is replaced with a new layer configured for the 10 CIFAR-10 classes, then trained using the two-stage strategy described above.
 
 ---
 
 ## Final Per-Class Accuracy
 
-| Class | Accuracy |
-|---|---:|
-| Airplane | 94.10% |
-| Automobile | 95.40% |
-| Bird | 86.90% |
-| Cat | 77.50% |
-| Deer | 89.80% |
-| Dog | 88.60% |
-| Frog | 93.90% |
-| Horse | 94.10% |
-| Ship | 95.20% |
-| Truck | 94.00% |
+| Class       | Accuracy |
+| ------------ | -------- |
+| Airplane     | 94.10%   |
+| Automobile   | 95.40%   |
+| Bird         | 86.90%   |
+| Cat          | 77.50%   |
+| Deer         | 89.80%   |
+| Dog          | 88.60%   |
+| Frog         | 93.90%   |
+| Horse        | 94.10%   |
+| Ship         | 95.20%   |
+| Truck        | 94.00%   |
 
 The strongest performance was achieved on **Automobile** and **Ship**, while **Cat** proved to be the most challenging class.
 
@@ -282,38 +235,39 @@ The strongest performance was achieved on **Automobile** and **Ship**, while **C
 
 ## Project Structure
 
-    transfer_learning_cifar10/
-    │
-    ├── config.py
-    ├── main.py
-    ├── requirements.txt
-    ├── README.md
-    ├── LICENSE
-    ├── .gitignore
-    │
-    ├── src/
-    │   ├── dataset.py
-    │   ├── engine.py
-    │   ├── evaluate.py
-    │   ├── model.py
-    │   ├── utils.py
-    │   └── visualize.py
-    │
-    ├── images/
-    │   ├── misclassified_predictions.png
-    │   ├── correct_predictions.png
-    │   ├── confusion_matrix.png
-    │   ├── stage_2_accuracy_curve.png
-    │   ├── stage2_learning_rate_curve.png
-    │   ├── stage_2_loss_curve.png
-    │   ├── stage_1_accuracy_curve.png
-    │   ├── stage1_learning_rate_curve.png
-    │   └── stage_1_loss_curve.png
-    │
-    └── reports/
-        └── classification_report.txt
+```
+transfer-learning-cifar10/
+│
+├── config.py
+├── main.py
+├── requirements.txt
+├── README.md
+├── LICENSE
+├── .gitignore
+│
+├── src/
+│   ├── dataset.py
+│   ├── engine.py
+│   ├── evaluate.py
+│   ├── model.py
+│   ├── utils.py
+│   └── visualize.py
+│
+├── images/
+│   ├── misclassified_predictions.png
+│   ├── correct_predictions.png
+│   ├── confusion_matrix.png
+│   ├── stage_1_loss_curve.png
+│   ├── stage_1_accuracy_curve.png
+│   ├── stage_2_loss_curve.png
+│   ├── stage_2_accuracy_curve.png
+│   └── stage2_learning_rate_curve.png
+│
+└── reports/
+    └── classification_report.txt
+```
 
-The following directories are generated locally and are not included in the repository:
+The following directories are generated locally at runtime and are not included in the repository:
 
 - `data/`
 - `checkpoints/`
@@ -323,9 +277,7 @@ The following directories are generated locally and are not included in the repo
 
 ## Configuration
 
-The main experiment configuration is managed through `config.py`.
-
-Key settings include:
+The main experiment configuration is managed through `config.py`, including:
 
 - Random seed
 - Dataset configuration
@@ -338,28 +290,26 @@ Key settings include:
 - Model checkpoint paths
 - Training or evaluation-only mode
 
-The experiment uses a fixed random seed:
-
-`seed = 42`
+The experiment uses a fixed random seed: `seed = 42`
 
 ### Optimization Configuration
 
-| Setting | Value |
-|---|---:|
-| Optimizer | AdamW |
-| Weight Decay | 1e-4 |
-| Learning-Rate Scheduler | ReduceLROnPlateau |
-| Scheduler Patience | 2 |
-| Scheduler Factor | 0.1 |
-| Early Stopping Patience | 5 |
+| Setting                    | Value               |
+| ---------------------------- | --------------------- |
+| Optimizer                    | AdamW                  |
+| Weight Decay                 | 1e-4                   |
+| Learning-Rate Scheduler      | ReduceLROnPlateau      |
+| Scheduler Patience           | 2                       |
+| Scheduler Factor             | 0.1                     |
+| Early Stopping Patience      | 5                       |
 
 ### Learning Rates
 
-| Stage | Component | Learning Rate |
-|---|---|---:|
-| Stage 1 | Classification Layer | 1e-3 |
-| Stage 2 | ResNet `layer4` | 1e-5 |
-| Stage 2 | Classification Layer | 1e-4 |
+| Stage    | Component              | Learning Rate |
+| --------- | ------------------------ | -------------- |
+| Stage 1   | Classification Layer     | 1e-3            |
+| Stage 2   | ResNet `layer4`          | 1e-5            |
+| Stage 2   | Classification Layer     | 1e-4            |
 
 ---
 
@@ -367,38 +317,42 @@ The experiment uses a fixed random seed:
 
 Clone the repository:
 
-    git clone <YOUR_REPOSITORY_URL>
-    cd transfer_learning_cifar10
+```bash
+git clone https://github.com/samimirza10/transfer-learning-cifar10.git
+cd transfer-learning-cifar10
+```
 
 Create a virtual environment:
 
-    python -m venv venv
+```bash
+python -m venv venv
+```
 
-Activate the virtual environment.
+Activate it:
 
-### Windows
+```bash
+# Windows
+venv\Scripts\activate
 
-    venv\Scripts\activate
-
-### Linux/macOS
-
-    source venv/bin/activate
+# Linux/macOS
+source venv/bin/activate
+```
 
 Install the required dependencies:
 
-    pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
+```
 
 ---
 
 ## Training
 
-To train the model, set:
+To train the model, set `run_training = True` in `config.py`, then run:
 
-`run_training = True`
-
-Then run:
-
-    python main.py
+```bash
+python main.py
+```
 
 The complete training pipeline performs the following steps:
 
@@ -419,15 +373,13 @@ The complete training pipeline performs the following steps:
 
 ## Evaluation-Only Mode
 
-The project also supports evaluating a previously saved model without running the training pipeline again.
+The project also supports evaluating a previously saved model without re-running training.
 
-Set:
+Set `run_training = False` in `config.py`, then run:
 
-`run_training = False`
-
-Then run:
-
-    python main.py
+```bash
+python main.py
+```
 
 The evaluation pipeline loads the saved final model and generates:
 
@@ -454,13 +406,9 @@ The project incorporates several practices to support reproducible experiments:
 - Best-model checkpointing
 - Separate training and evaluation modes
 
-These practices make experiments easier to reproduce, debug, and extend.
-
 ---
 
 ## Key Concepts Demonstrated
-
-This project demonstrates several important deep learning and AI/ML engineering concepts:
 
 - Transfer learning
 - Feature extraction
@@ -503,4 +451,4 @@ This project demonstrates several important deep learning and AI/ML engineering 
 
 ## License
 
-This project is licensed under the [MIT License](./LICENSE).
+This project is licensed under the [MIT License](LICENSE).
