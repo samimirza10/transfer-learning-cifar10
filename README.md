@@ -480,15 +480,3 @@ This project is licensed under the MIT License.
 
 
 
-Just make sure that when you paste this into GitHub, you use the **Edit `README.md`** option and save/commit the changes through GitHub's website.
-
-
-The image links such as:
-
-
-```markdown
-<img src="images/confusion_matrix.png" width="850">
-
-```text
-Trainable Parameters: 5,130
-Frozen Parameters:    11,176,512
